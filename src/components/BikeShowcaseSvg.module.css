@@ -1,0 +1,15 @@
+.svg {
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.frame path,
+path.frame {
+  transition: stroke var(--motion-fast) var(--motion-ease), fill var(--motion-fast) var(--motion-ease);
+}
+
+.callout text {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 500;
+}
