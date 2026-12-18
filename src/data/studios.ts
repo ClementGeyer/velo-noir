@@ -34,21 +34,26 @@ export interface Studio {
   hoursLabel: string;
   hours: OpeningHours;
   timezone: string;
+  /** ISO dates in January 2027 on which every slot is already booked. */
+  fullDates: readonly string[];
 }
 
+export type DayStatus = "available" | "full" | "closed";
+
 export interface TestRideSlot {
-  /** ISO date, e.g. "2027-01-14". */
-  date: string;
   /** 24h start time, e.g. "10:00". */
   time: string;
-  available: boolean;
+  /** Test bikes of the requested model still free for this slot (0 = fully booked). */
+  bikesLeft: number;
 }
 
 export interface TestRideDay {
+  /** ISO date, e.g. "2027-01-14". */
   date: string;
+  /** 1–31. */
+  day: number;
   weekday: Weekday;
-  open: boolean;
-  slots: TestRideSlot[];
+  status: DayStatus;
 }
 
 export const STUDIOS: readonly Studio[] = [
@@ -57,48 +62,52 @@ export const STUDIOS: readonly Studio[] = [
     name: "Paris Marais",
     city: "Paris",
     country: "France",
-    address: { street: "38 Rue de Bretagne", postalCode: "75003", city: "Paris", country: "France" },
+    address: { street: "28 Rue des Francs-Bourgeois", postalCode: "75003", city: "Paris", country: "France" },
     phone: "+33 1 84 60 27 10",
     email: "paris@velonoir.example",
-    hoursLabel: "Tue–Sat 10:00–19:00",
-    hours: { days: [2, 3, 4, 5, 6], open: "10:00", close: "19:00" },
+    hoursLabel: "Tue–Sun 10:00–18:30",
+    hours: { days: [0, 2, 3, 4, 5, 6], open: "10:00", close: "18:30" },
     timezone: "Europe/Paris",
+    fullDates: ["2027-01-09", "2027-01-23"],
   },
   {
     id: "lyon-confluence",
     name: "Lyon Confluence",
     city: "Lyon",
     country: "France",
-    address: { street: "12 Quai Rambaud", postalCode: "69002", city: "Lyon", country: "France" },
+    address: { street: "14 Quai Antoine Riboud", postalCode: "69002", city: "Lyon", country: "France" },
     phone: "+33 4 28 29 51 40",
     email: "lyon@velonoir.example",
-    hoursLabel: "Wed–Sat 10:00–18:00",
-    hours: { days: [3, 4, 5, 6], open: "10:00", close: "18:00" },
+    hoursLabel: "Tue–Sun 10:00–18:30",
+    hours: { days: [0, 2, 3, 4, 5, 6], open: "10:00", close: "18:30" },
     timezone: "Europe/Paris",
+    fullDates: ["2027-01-16", "2027-01-30"],
   },
   {
     id: "bordeaux-chartrons",
     name: "Bordeaux Chartrons",
     city: "Bordeaux",
     country: "France",
-    address: { street: "57 Rue Notre-Dame", postalCode: "33000", city: "Bordeaux", country: "France" },
+    address: { street: "62 Quai des Chartrons", postalCode: "33000", city: "Bordeaux", country: "France" },
     phone: "+33 5 35 54 18 62",
     email: "bordeaux@velonoir.example",
-    hoursLabel: "Tue–Sat 10:30–18:30",
-    hours: { days: [2, 3, 4, 5, 6], open: "10:30", close: "18:30" },
+    hoursLabel: "Tue–Sun 10:00–18:30",
+    hours: { days: [0, 2, 3, 4, 5, 6], open: "10:00", close: "18:30" },
     timezone: "Europe/Paris",
+    fullDates: ["2027-01-10", "2027-01-24"],
   },
   {
     id: "amsterdam-noord",
     name: "Amsterdam Noord",
     city: "Amsterdam",
     country: "Netherlands",
-    address: { street: "NDSM-Plein 21", postalCode: "1033 WB", city: "Amsterdam", country: "Netherlands" },
+    address: { street: "NDSM-Plein 18", postalCode: "1033 WC", city: "Amsterdam", country: "Netherlands" },
     phone: "+31 20 808 41 73",
     email: "amsterdam@velonoir.example",
-    hoursLabel: "Mon–Sat 09:30–18:00",
-    hours: { days: [1, 2, 3, 4, 5, 6], open: "09:30", close: "18:00" },
+    hoursLabel: "Tue–Sun 10:00–18:30",
+    hours: { days: [0, 2, 3, 4, 5, 6], open: "10:00", close: "18:30" },
     timezone: "Europe/Amsterdam",
+    fullDates: ["2027-01-02", "2027-01-16"],
   },
 ] as const;
 
@@ -108,26 +117,28 @@ export function getStudio(id: StudioId): Studio {
   return studio;
 }
 
-/** Test rides are 45 minutes, booked on a 60-minute grid. */
+/** One-line postal address, e.g. "28 Rue des Francs-Bourgeois, 75003 Paris". */
+export function formatStudioAddress(studio: Studio): string {
+  const { street, postalCode, city } = studio.address;
+  return `${street}, ${postalCode} ${city}`;
+}
+
+/** Test rides last 45 minutes. */
 export const TEST_RIDE_DURATION_MIN = 45;
+
+/** Fixed daily start times for a 45-minute test ride. */
+export const SLOT_TIMES = ["10:00", "11:30", "14:00", "16:00", "17:30"] as const;
+
+/** Test bikes per model available in each studio per slot. */
+export const BIKES_PER_SLOT = 3;
 
 export const AVAILABILITY_YEAR = 2027;
 /** 0-based month index (0 = January). */
 export const AVAILABILITY_MONTH = 0;
+export const AVAILABILITY_MONTH_LABEL = "January 2027";
 
 /** Public holidays in January 2027 on which every studio is closed. */
 const CLOSED_DATES: ReadonlySet<string> = new Set(["2027-01-01"]);
-
-function toMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(":").map(Number);
-  return h * 60 + m;
-}
-
-function toHHMM(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-}
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
@@ -146,24 +157,20 @@ function hash(input: string): number {
   return h >>> 0;
 }
 
-/** All hourly start times a studio offers on an open day. */
-export function getSlotTimes(studio: Studio): string[] {
-  const open = toMinutes(studio.hours.open);
-  const close = toMinutes(studio.hours.close);
-  const times: string[] = [];
-  for (let t = open; t + TEST_RIDE_DURATION_MIN <= close; t += 60) {
-    times.push(toHHMM(t));
-  }
-  return times;
+/** Returns "HH:MM" + 45 minutes, e.g. "10:00" -> "10:45". */
+export function getSlotEnd(time: string): string {
+  const [h, m] = time.split(":").map(Number);
+  const end = h * 60 + m + TEST_RIDE_DURATION_MIN;
+  return `${pad2(Math.floor(end / 60))}:${pad2(end % 60)}`;
 }
 
 /**
- * Deterministic January 2027 test-ride calendar for a studio.
- * Roughly a third of slots are pre-booked; Saturdays are busier.
+ * Deterministic January 2027 calendar for a studio. Pure function of its
+ * inputs (uses only `Date.UTC`), so server HTML and client render always match.
  */
-export function getJanuaryAvailability(studioId: StudioId): TestRideDay[] {
+export function getJanuaryCalendar(studioId: StudioId): TestRideDay[] {
   const studio = getStudio(studioId);
-  const slotTimes = getSlotTimes(studio);
+  const full = new Set(studio.fullDates);
   const daysInMonth = new Date(Date.UTC(AVAILABILITY_YEAR, AVAILABILITY_MONTH + 1, 0)).getUTCDate();
   const days: TestRideDay[] = [];
 
@@ -171,24 +178,25 @@ export function getJanuaryAvailability(studioId: StudioId): TestRideDay[] {
     const date = `${AVAILABILITY_YEAR}-${pad2(AVAILABILITY_MONTH + 1)}-${pad2(day)}`;
     const weekday = new Date(Date.UTC(AVAILABILITY_YEAR, AVAILABILITY_MONTH, day)).getUTCDay() as Weekday;
     const open = studio.hours.days.includes(weekday) && !CLOSED_DATES.has(date);
-    const bookedThreshold = weekday === 6 ? 55 : 30; // % of slots already taken
-
-    const slots: TestRideSlot[] = open
-      ? slotTimes.map((time) => ({
-          date,
-          time,
-          available: hash(`${studio.id}|${date}|${time}`) % 100 >= bookedThreshold,
-        }))
-      : [];
-
-    days.push({ date, weekday, open, slots });
+    const status: DayStatus = !open ? "closed" : full.has(date) ? "full" : "available";
+    days.push({ date, day, weekday, status });
   }
 
   return days;
 }
 
-/** Convenience: number of free slots for a studio on a given ISO date. */
-export function countAvailableSlots(studioId: StudioId, date: string): number {
-  const day = getJanuaryAvailability(studioId).find((d) => d.date === date);
-  return day ? day.slots.filter((s) => s.available).length : 0;
+/**
+ * Remaining test bikes of `bikeId` for each slot on `date`.
+ * Roughly one slot in five is already fully booked; full/closed days return 0 everywhere.
+ */
+export function getSlotsForDate(studioId: StudioId, date: string, bikeId: string): TestRideSlot[] {
+  const day = getJanuaryCalendar(studioId).find((d) => d.date === date);
+  const bookable = day?.status === "available";
+  return SLOT_TIMES.map((time) => {
+    if (!bookable) return { time, bikesLeft: 0 };
+    const roll = hash(`${studioId}|${date}|${time}|${bikeId}`) % 10;
+    // 0–1 -> booked out, 2–4 -> 1 left, 5–7 -> 2 left, 8–9 -> all 3 left.
+    const bikesLeft = roll < 2 ? 0 : roll < 5 ? 1 : roll < 8 ? 2 : BIKES_PER_SLOT;
+    return { time, bikesLeft };
+  });
 }

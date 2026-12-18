@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import TestRideBooking from "@/components/TestRideBooking";
 import { STUDIOS } from "@/data/studios";
-import styles from "../placeholder.module.css";
+import styles from "../configure/page.module.css";
 
 export const metadata: Metadata = {
   title: "Test Ride",
@@ -11,20 +11,18 @@ export const metadata: Metadata = {
 export default function TestRidePage() {
   return (
     <section className={styles.section} aria-labelledby="test-ride-title">
-      <div className={`container ${styles.inner}`}>
-        <p className="eyebrow">Test ride</p>
-        <h1 id="test-ride-title" className={styles.title}>
-          Feel it <em>before</em> you buy.
-        </h1>
-        <p className={styles.lead}>
-          Free 45-minute rides at {STUDIOS.length} studios: {STUDIOS.map((s) => s.city).join(", ")}. Online booking
-          opens shortly.
-        </p>
-        <div className={styles.actions}>
-          <Link href="/configure/" className={styles.primary}>
-            Configure instead
-          </Link>
-        </div>
+      <div className="container">
+        <header className={styles.head}>
+          <p className="eyebrow">Test ride</p>
+          <h1 id="test-ride-title" className={styles.title}>
+            Feel it <em>before</em> you buy.
+          </h1>
+          <p className={styles.lead}>
+            Free 45-minute rides at {STUDIOS.length} studios — {STUDIOS.map((s) => s.city).join(", ")}. Pick a studio,
+            a bike and a slot; we&apos;ll have it set up for your height.
+          </p>
+        </header>
+        <TestRideBooking />
       </div>
     </section>
   );
