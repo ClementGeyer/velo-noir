@@ -1,0 +1,19 @@
+:root {
+  --bg-canvas: #0B0B0D;
+  --bg-surface: #141418;
+  --bg-subtle: #1D1D23;
+  --ink-primary: #F4F4F5;
+  --ink-secondary: #A1A1AA;
+  --ink-muted: #8E8E98;
+  --accent-lime: #C8FF00;
+  --accent-lime-hover: #D6FF3D;
+  --accent-lime-soft: rgba(200, 255, 0, 0.12);
+  --ink-on-accent: #0B0B0D;
+  --border-hairline: #26262C;
+  --border-strong: #3A3A44;
+  --status-ok: #4ADE80;
+  --status-warn: #FBBF24;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --max-width: 1220px;
+}

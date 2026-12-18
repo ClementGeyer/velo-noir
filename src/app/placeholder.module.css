@@ -1,0 +1,120 @@
+.section {
+  padding-block: clamp(64px, 12vw, 140px) 0;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.title {
+  max-width: 16ch;
+  font-size: clamp(40px, 7vw, 84px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.title em {
+  font-style: normal;
+  color: var(--accent-lime);
+}
+
+.lead {
+  max-width: 56ch;
+  font-size: clamp(16px, 1.6vw, 18px);
+  color: var(--ink-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.primary {
+  color: var(--ink-on-accent);
+  background: var(--accent-lime);
+}
+
+.primary:hover {
+  background: var(--accent-lime-hover);
+}
+
+.secondary {
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+}
+
+.secondary:hover {
+  border-color: var(--ink-muted);
+  background: var(--bg-subtle);
+}
+
+.telemetry {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 56px;
+  border-top: 1px solid var(--border-hairline);
+  border-left: 1px solid var(--border-hairline);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border-right: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.statValue {
+  font-family: var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.statValue small {
+  margin-left: 4px;
+  font-size: 0.5em;
+  color: var(--ink-muted);
+}
+
+.anchor {
+  scroll-margin-top: calc(var(--header-height) + 24px);
+  margin-top: 96px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.anchor h2 {
+  margin-top: 12px;
+  font-size: clamp(28px, 4vw, 40px);
+}
+
+.anchor p {
+  margin-top: 12px;
+  color: var(--ink-secondary);
+}
+
+@media (min-width: 768px) {
+  .telemetry {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
