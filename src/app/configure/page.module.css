@@ -1,0 +1,28 @@
+.section {
+  padding-block: clamp(40px, 7vw, 88px) clamp(64px, 10vw, 120px);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+
+.title {
+  max-width: 16ch;
+  font-size: clamp(36px, 6vw, 68px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.title em {
+  font-style: normal;
+  color: var(--accent-lime);
+}
+
+.lead {
+  max-width: 58ch;
+  font-size: clamp(15px, 1.6vw, 18px);
+  color: var(--ink-secondary);
+}
