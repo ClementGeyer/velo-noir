@@ -27,8 +27,10 @@ export interface BikeSpecs {
   wheels: string;
   /** Assisted top speed in km/h (EU pedelec limit). */
   topSpeedKmh: number;
-  /** Maximum payload (cargo only). */
-  maxPayloadKg?: number;
+  /** Maximum total payload in kilograms (rider + cargo). */
+  maxPayloadKg: number;
+  /** Full charge time (0–100%) of the standard battery, in hours. */
+  chargeHours: number;
 }
 
 export interface Bike {
@@ -85,6 +87,8 @@ export const BIKES: readonly Bike[] = [
       drivetrain: "Carbon belt drive",
       wheels: '28" matte wheels',
       topSpeedKmh: 25,
+      maxPayloadKg: 120,
+      chargeHours: 3.5,
     },
   },
   {
@@ -105,6 +109,7 @@ export const BIKES: readonly Bike[] = [
       wheels: '26" wide urban tires',
       topSpeedKmh: 25,
       maxPayloadKg: 160,
+      chargeHours: 4,
     },
   },
 ] as const;
