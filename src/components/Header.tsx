@@ -84,6 +84,7 @@ export default function Header() {
               openDrawer();
             }}
             aria-label={`${reserveLabel} — view reserved builds`}
+            aria-haspopup="dialog"
           >
             <span>Reserve</span>
             <span className={`${styles.count} tabular-nums`} aria-hidden="true">
