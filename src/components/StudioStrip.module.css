@@ -55,9 +55,15 @@
 }
 
 .link span {
-  transition: transform 0.15s ease;
+  transition: transform var(--motion-fast) var(--motion-ease);
 }
 
 .link:hover span {
   transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link:hover span {
+    transform: none;
+  }
 }

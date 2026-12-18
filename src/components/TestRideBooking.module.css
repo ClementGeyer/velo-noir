@@ -181,7 +181,7 @@
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease);
 }
 
 .band {
@@ -366,7 +366,7 @@
   background: var(--bg-canvas);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease);
 }
 
 .day[data-status="available"]:hover {
@@ -389,6 +389,22 @@
   color: var(--ink-on-accent);
   background: var(--accent-lime);
   border-color: var(--accent-lime);
+}
+
+/* Narrow phones: drop the card chrome so each date cell stays >=44px wide (7 columns at 360px). */
+@media (max-width: 399px) {
+  .calendar {
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .grid {
+    border-spacing: 3px;
+    margin: -3px;
+    width: calc(100% + 6px);
+  }
 }
 
 .dayTag {
@@ -443,9 +459,13 @@
   padding: 12px 14px;
   font-size: 16px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
-  transition: border-color 0.15s ease;
+  transition: border-color var(--motion-fast) var(--motion-ease);
+}
+
+.control:hover:not(:focus-visible):not([aria-invalid="true"]) {
+  border-color: var(--ink-muted);
 }
 
 textarea.control {
@@ -487,7 +507,7 @@ textarea.control {
   background: var(--accent-lime);
   border: 0;
   border-radius: var(--radius-sm);
-  transition: background-color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--motion-ease);
 }
 
 .primary:hover {
@@ -569,7 +589,7 @@ textarea.control {
   max-width: 720px;
   margin-inline: auto;
   gap: 20px;
-  animation: rise 0.3s ease both;
+  animation: rise var(--motion-fast) var(--motion-ease) both;
 }
 
 @keyframes rise {
@@ -611,4 +631,23 @@ textarea.control {
 
 .confirmation .primary {
   align-self: flex-start;
+}
+
+/* ========================================================================== */
+/*                               Pressed states                               */
+/* ========================================================================== */
+
+.card:active,
+.toggleOption:active,
+.band:active,
+.slot:active:not([data-disabled]) {
+  border-color: var(--ink-muted);
+}
+
+.day[data-status="available"]:not([data-selected]):active {
+  background: var(--accent-lime-soft);
+}
+
+.primary:active {
+  background: var(--accent-lime-active);
 }

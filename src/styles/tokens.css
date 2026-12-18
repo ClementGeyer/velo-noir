@@ -7,13 +7,19 @@
   --ink-muted: #8E8E98;
   --accent-lime: #C8FF00;
   --accent-lime-hover: #D6FF3D;
+  --accent-lime-active: #B4E600;
   --accent-lime-soft: rgba(200, 255, 0, 0.12);
   --ink-on-accent: #0B0B0D;
   --border-hairline: #26262C;
   --border-strong: #3A3A44;
+  /* Form-control boundaries (checkbox, text field, slider track): >=3:1 on every surface (WCAG 1.4.11). */
+  --border-control: #6B6B76;
   --status-ok: #4ADE80;
   --status-warn: #FBBF24;
   --radius-sm: 4px;
   --radius-md: 8px;
   --max-width: 1220px;
+  /* Motion: one restrained timing for every state change. */
+  --motion-fast: 150ms;
+  --motion-ease: ease;
 }

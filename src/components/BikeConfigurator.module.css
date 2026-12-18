@@ -152,7 +152,7 @@
   background: transparent;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease);
 }
 
 .hairlineButton:hover:not(:disabled) {
@@ -238,7 +238,7 @@
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease);
 }
 
 .option {
@@ -329,6 +329,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
+  transition: box-shadow var(--motion-fast) var(--motion-ease);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.18),
     inset -4px -6px 10px rgba(0, 0, 0, 0.35);
@@ -363,9 +364,9 @@
   width: 20px;
   height: 20px;
   color: transparent;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   border-radius: 3px;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
 }
 
 .row[data-checked] .check {
@@ -429,14 +430,14 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
 }
 
 .dock[data-hidden] {
   visibility: hidden;
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+  transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease), visibility 0s linear var(--motion-fast);
 }
 
 .dockTotal {
@@ -469,7 +470,7 @@
   background: var(--accent-lime);
   border: 0;
   border-radius: var(--radius-sm);
-  transition: background-color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--motion-ease);
 }
 
 .dockButton:hover:not(:disabled) {
@@ -550,7 +551,7 @@
   background: var(--accent-lime);
   border: 0;
   border-radius: var(--radius-sm);
-  transition: background-color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--motion-ease);
 }
 
 .primary:hover:not(:disabled) {
@@ -559,4 +560,29 @@
 
 .summary .feedback {
   margin-top: 10px;
+}
+
+/* ========================================================================== */
+/*                               Pressed states                               */
+/* ========================================================================== */
+
+.option:active,
+.row:active {
+  border-color: var(--ink-muted);
+}
+
+.hairlineButton:active:not(:disabled) {
+  border-color: var(--ink-secondary);
+  background: var(--bg-surface);
+}
+
+.primary:active:not(:disabled),
+.dockButton:active:not(:disabled) {
+  background: var(--accent-lime-active);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock[data-hidden] {
+    transform: none;
+  }
 }

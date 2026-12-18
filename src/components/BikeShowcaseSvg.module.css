@@ -6,7 +6,7 @@
 
 .frame path,
 path.frame {
-  transition: stroke 0.25s ease, fill 0.25s ease;
+  transition: stroke var(--motion-fast) var(--motion-ease), fill var(--motion-fast) var(--motion-ease);
 }
 
 .callout text {

@@ -70,7 +70,7 @@
   font-size: 15px;
   font-weight: 600;
   border-radius: var(--radius-sm);
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
 }
 
 .primary {
@@ -143,7 +143,7 @@
   background: none;
   border: 1px solid transparent;
   border-radius: 50%;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--motion-fast) var(--motion-ease);
 }
 
 .swatch:hover {
@@ -163,6 +163,7 @@
   height: 28px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 -6px 10px rgba(0, 0, 0, 0.25);
+  transition: box-shadow var(--motion-fast) var(--motion-ease);
 }
 
 .telemetry {
@@ -247,4 +248,19 @@
   .bike {
     max-height: min(56vh, 520px);
   }
+}
+
+/* ---------- Pressed states ---------- */
+
+.primary:active {
+  background: var(--accent-lime-active);
+}
+
+.secondary:active {
+  border-color: var(--ink-secondary);
+  background: var(--bg-surface);
+}
+
+.swatch:active .chip {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), inset 0 -6px 10px rgba(0, 0, 0, 0.25);
 }
