@@ -163,6 +163,11 @@ ol {
   top: 12px;
 }
 
+/* The skip link moves focus to <main>; don't ring the whole page. */
+main:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -174,6 +179,7 @@ ol {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

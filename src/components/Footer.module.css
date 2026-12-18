@@ -20,6 +20,9 @@
 
 .wordmark {
   align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--font-display), sans-serif;
   font-weight: 700;
   font-size: 17px;
@@ -56,7 +59,7 @@
 }
 
 .link {
-  transition: color 0.15s ease;
+  transition: color var(--motion-fast) var(--motion-ease);
 }
 
 .link:hover {
