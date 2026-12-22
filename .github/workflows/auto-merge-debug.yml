@@ -1,0 +1,122 @@
+name: Auto-merge Claude PRs into debug
+
+on:
+  pull_request:
+    branches: [debug]
+    types: [opened, synchronize, ready_for_review, reopened]
+  check_suite:
+    types: [completed]
+  status:
+  workflow_run:
+    workflows: ["Claude Code Review", "CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+  actions: write # starts the next issue after a merge
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.head.sha || github.event.check_suite.head_sha || github.event.workflow_run.head_sha || github.event.sha }}
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    name: auto-merge
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge when every check on the head SHA is green
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_SHA: ${{ github.event.check_suite.head_sha || github.event.workflow_run.head_sha || github.event.sha }}
+          SELF_CHECK: auto-merge
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            PRS="$PR_NUMBER"
+          else
+            PRS=$(gh api "repos/$REPO/commits/$EVENT_SHA/pulls" --jq '.[].number')
+          fi
+          [ -n "$PRS" ] || { echo "No PR for this event."; exit 0; }
+
+          for N in $PRS; do
+            echo "::group::PR #$N"
+            PR=$(gh api "repos/$REPO/pulls/$N")
+
+            # Gate: only open, non-draft claude/* PRs from this repo into debug.
+            OK=$(jq -r --arg repo "$REPO" '
+              .state == "open" and .draft == false
+              and .base.ref == "debug"
+              and (.head.ref | startswith("claude/"))
+              and .head.repo.full_name == $repo' <<<"$PR")
+            if [ "$OK" != "true" ]; then
+              echo "Not eligible, skipping."; echo "::endgroup::"; continue
+            fi
+
+            SHA=$(jq -r .head.sha <<<"$PR")
+            TITLE=$(jq -r .title <<<"$PR")
+
+            # All check runs on the head SHA (except this job) completed + success.
+            RUNS=$(gh api --paginate "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+              --jq '.check_runs[] | {name, status, conclusion}' | jq -s --arg self "$SELF_CHECK" 'map(select(.name != $self))')
+            # Latest status per context.
+            STATUSES=$(gh api --paginate "repos/$REPO/commits/$SHA/statuses?per_page=100" \
+              --jq '.[] | {context, state, created_at}' | jq -s 'group_by(.context) | map(sort_by(.created_at) | last)')
+
+            BAD=$(jq -n --argjson r "$RUNS" --argjson s "$STATUSES" '
+              [$r[] | select(.status != "completed" or (.conclusion | IN("success", "neutral", "skipped") | not)) | .name]
+              + [$s[] | select(.state != "success") | .context] | length')
+            HAS_REVIEW=$(jq -n --argjson r "$RUNS" --argjson s "$STATUSES" '
+              ([$r[].name] + [$s[].context]) | any(ascii_downcase | contains("claude-review"))')
+            HAS_CI=$(jq -n --argjson r "$RUNS" '[$r[].name] | any(. == "ci")')
+            PENDING=$(jq -n --argjson r "$RUNS" --argjson s "$STATUSES" '
+              [$r[] | select(.status != "completed")] + [$s[] | select(.state == "pending")] | length')
+
+            if [ "$PENDING" != "0" ] || [ "$HAS_REVIEW" != "true" ] || [ "$HAS_CI" != "true" ]; then
+              echo "Checks still running (pending=$PENDING review=$HAS_REVIEW ci=$HAS_CI)."
+              echo "::endgroup::"; continue
+            fi
+
+            # claude-review stays green even when it finds bugs: open comments must block the merge.
+            THREADS=$(gh api graphql -F n="$N" -f owner="${REPO%/*}" -f name="${REPO#*/}" -f query='
+              query($owner: String!, $name: String!, $n: Int!) {
+                repository(owner: $owner, name: $name) { pullRequest(number: $n) {
+                  reviewThreads(first: 100) { nodes { isResolved isOutdated } } } } }' \
+              --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select((.isResolved or .isOutdated) | not)] | length')
+
+            if [ "$BAD" != "0" ] || [ "$THREADS" != "0" ]; then
+              echo "Not merging (failed checks=$BAD, open review comments=$THREADS)."
+              gh workflow run next-issue.yml --repo "$REPO" --ref debug || true
+              echo "::endgroup::"; continue
+            fi
+
+            # Mergeable is computed lazily; retry a few times.
+            MERGEABLE=""
+            for i in 1 2 3 4 5; do
+              PR=$(gh api "repos/$REPO/pulls/$N")
+              MERGEABLE=$(jq -r '.mergeable' <<<"$PR")
+              [ "$MERGEABLE" != "null" ] && break
+              sleep 5
+            done
+            CUR=$(jq -r .head.sha <<<"$PR")
+            if [ "$MERGEABLE" != "true" ] || [ "$CUR" != "$SHA" ]; then
+              echo "Not mergeable or head moved (mergeable=$MERGEABLE). Exiting without merge."
+              gh workflow run next-issue.yml --repo "$REPO" --ref debug || true
+              echo "::endgroup::"; continue
+            fi
+
+            # Squash only; PR title kept as the squash title so "Closes #N" in the body still closes the issue.
+            gh pr merge "$N" --repo "$REPO" --squash \
+              --match-head-commit "$SHA" \
+              --subject "$TITLE (#$N)"
+            sleep 15 # let GitHub close the linked issue
+            gh workflow run next-issue.yml --repo "$REPO" --ref debug || true
+            echo "::endgroup::"
+          done
+

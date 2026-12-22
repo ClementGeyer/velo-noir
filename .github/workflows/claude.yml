@@ -18,6 +18,7 @@ jobs:
       (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
       (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
       contents: write
       pull-requests: write
@@ -30,6 +31,10 @@ jobs:
         with:
           fetch-depth: 1
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
       - name: Run Claude Code
         id: claude
         uses: anthropics/claude-code-action@v1
@@ -40,5 +45,8 @@ jobs:
           additional_permissions: |
             actions: read
 
-          # Let Claude open the PR itself after pushing its branch
-          claude_args: '--model claude-opus-5-5 --allowedTools "Bash(gh pr create:*),Bash(gh pr view:*)"'
+          # Claude can install, check its own work, open the PR and flag a blocked issue
+          claude_args: >-
+            --model claude-opus-5-6
+            --allowedTools "Bash(npm:*),Bash(npx:*),Bash(node:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr checks:*),Bash(gh pr ready:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue edit:*)"
+

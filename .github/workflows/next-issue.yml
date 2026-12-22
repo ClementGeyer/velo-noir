@@ -1,0 +1,36 @@
+name: Next issue
+
+# Hands "ready" issues to Claude one at a time, and retries the current one if it stalls.
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch: # also called by the auto-merge workflow
+  schedule:
+    - cron: "17 */3 * * *" # safety net: picks work back up after a usage limit
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: read
+  checks: read
+  statuses: read
+
+concurrency:
+  group: next-issue
+  cancel-in-progress: false
+
+jobs:
+  next:
+    if: github.event_name != 'issues' || github.event.label.name == 'ready' || github.event.label.name == 'blocked'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/next-issue.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # Personal token: comments made with the default token would not start Claude.
+          BOT_PAT: ${{ secrets.BOT_PAT }}
+
